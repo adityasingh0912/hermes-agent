@@ -220,10 +220,7 @@ function dispatchRouteResume(
  *  explicit hash route owner, or relayed peer window pinned to its URL owner so
  *  a conflicting remembered hint for the same stored id on another gateway
  *  cannot hijack the retry. */
-export function retryManualRouteResume(
-  resumeSession: RouteResumeOptions['resumeSession'],
-  sessionId: string
-): void {
+export function retryManualRouteResume(resumeSession: RouteResumeOptions['resumeSession'], sessionId: string): void {
   const hashOwner =
     typeof window !== 'undefined' && routeSessionId(window.location.hash.replace(/^#/, '')) === sessionId
       ? routeSessionOwnerFromHash()
@@ -586,7 +583,13 @@ export function useRouteResume({
 
         bootResumeRef.current = false
 
-        dispatchRouteResume(resumeSession, routedSessionId, sessionResumeRequest, currentRouteOwner, explicitlyRequested)
+        dispatchRouteResume(
+          resumeSession,
+          routedSessionId,
+          sessionResumeRequest,
+          currentRouteOwner,
+          explicitlyRequested
+        )
       }
 
       rememberResumeRuntime(routedSessionId, cachedRuntime, alreadyActive)
@@ -732,9 +735,7 @@ export function useRouteResume({
       retryAttemptRef.current += 1
       expireResumeVisit(handledResumeRequestRef.current)
       const windowOwner =
-        secondaryWindowOwnerRoute() ??
-        routeOwnerForSession(sessionId, locationSearch) ??
-        relayedWindowOwnerRoute()
+        secondaryWindowOwnerRoute() ?? routeOwnerForSession(sessionId, locationSearch) ?? relayedWindowOwnerRoute()
 
       if (windowOwner) {
         void resumeSession(sessionId, true, windowOwner)
